@@ -12,7 +12,7 @@ Built for ISTIDAMA / Bank of Beirut (test host `test-bobsal.gateway.mastercard.c
    on `/donation/pay`, and clicks **Donate**.
 2. Odoo creates a draft transaction and calls MPGS **INITIATE_CHECKOUT** server-to-server
    (operation `PURCHASE`, order id = transaction reference, amount, currency, return and cancel URLs).
-   It stores the session id and the secret `successIndicator`.
+   It stores the session id and, when the gateway returns one, the secret `successIndicator`.
 3. The donor is sent to `/payment/mpgs/checkout`, which loads Mastercard's `checkout.min.js` and
    opens the **Hosted Payment Page**. Card entry and 3-D Secure happen there.
 4. The gateway sends the donor back to `/payment/mpgs/return/<reference>/<signed token>`.
@@ -73,7 +73,7 @@ It never goes into Odoo.
 | Merchant ID | `TESTISTIDAMA` (see note below) |
 | API Password | the Integration Authentication password |
 | Gateway Host | `test-bobsal.gateway.mastercard.com` |
-| API Version | `73` (the version in Bank of Beirut's integration guide; must be ≥ 63) |
+| API Version | `100` (required by Bank of Beirut for live; must be ≥ 63) |
 | Webhook Notification Secret | from Merchant Administration |
 | Name on Payment Page | e.g. `ISTIDAMA` |
 

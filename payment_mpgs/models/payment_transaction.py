@@ -117,8 +117,10 @@ class PaymentTransaction(models.Model):
             'session', payload=self._mpgs_prepare_checkout_payload()
         )
         session_id = (data.get('session') or {}).get('id')
-        success_indicator = data.get('successIndicator')
-        if data.get('result') != 'SUCCESS' or not session_id or not success_indicator:
+        # Only logged on return; the outcome always comes from Retrieve Order, so a gateway
+        # version that omits it (see Mastercard's v100 migration notes) still works.
+        success_indicator = data.get('successIndicator') or False
+        if data.get('result') != 'SUCCESS' or not session_id:
             # The RPC that created the transaction is rolled back with this error.
             _logger.error(
                 "MPGS: could not open checkout session for %s: %s",

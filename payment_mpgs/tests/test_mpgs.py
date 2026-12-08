@@ -105,6 +105,17 @@ class TestMPGS(PaymentHttpCommon):
             with self.assertRaises(ValidationError):
                 tx._get_processing_values()
 
+    def test_initiate_checkout_without_success_indicator(self):
+        """ Newer API versions may omit successIndicator; the checkout must still open. """
+        tx = self._tx()
+        response = {'result': 'SUCCESS', 'session': {'id': 'SESSION0002'}}
+        with patch(REQUEST_PATH, return_value=response):
+            tx._get_processing_values()
+        self.assertEqual(tx.mpgs_session_id, 'SESSION0002')
+        with patch(REQUEST_PATH, return_value=self._order('CAPTURED')):
+            self._make_http_get_request(self._return_url(tx))
+        self.assertEqual(tx.state, 'done')
+
     def test_checkout_page_renders_session(self):
         tx = self._tx()
         self._open_session(tx)
